@@ -1,22 +1,133 @@
-# KosKita API
+# KosKita API – Backend Manajemen Kos dan Penghuni
 
-Backend ASP.NET Core Web API untuk aplikasi KosKita.
+Project Akhir **Pengembangan Aplikasi Mobile 2026** – Universitas Muhammadiyah Yogyakarta
+
+| | |
+|---|---|
+| Nama | Fadlan Nasrizal Parma |
+| NIM | 20240140224 |
+| Repository | `0224_API_KosKita` |
+| Tema | Bisnis |
+
+## Deskripsi
+
+Backend **KosKita** adalah REST API berbasis ASP.NET Core Web API yang melayani aplikasi Android KosKita. Backend menangani autentikasi JWT, manajemen kamar, data penghuni, pencatatan pembayaran sewa, keluhan, pengumuman, dan dashboard, serta penyimpanan file (foto kamar & bukti transfer) di server lokal.
 
 ## Teknologi
-- ASP.NET Core Web API (.NET 8)
-- Entity Framework Core (Pomelo MySQL)
-- JWT Authentication
-- Swagger
 
-## Progress
+- **Framework:** ASP.NET Core Web API (.NET 8)
+- **Database:** MySQL (Pomelo EF Core)
+- **Autentikasi:** JWT (Access Token + Refresh Token)
+- **Dokumentasi API:** Swagger / OpenAPI
+- **Hashing Password:** BCrypt
 
-| Pertemuan | Tanggal | Fitur | Status |
-|-----------|---------|-------|--------|
-| 9 | 13/12/2026 | Setup project + Auth (Register, Login, Refresh, Logout) | ✅ |
+## Status Fitur
 
-Legend: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
+Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
+
+| Fitur | Status | Update terakhir |
+|---|---|---|
+| Setup project + Swagger + koneksi MySQL | ✅ Selesai | 13/12/2026 |
+| Autentikasi (Register, Login, Refresh, Logout) | ✅ Selesai | 13/12/2026 |
+| CRUDS Kamar | 🚧 Sedang dikerjakan | - |
+| CRUDS Penghuni | ⏳ Belum | - |
+| CRUDS Pembayaran | ⏳ Belum | - |
+| CRUDS Keluhan | ⏳ Belum | - |
+| CRUDS Pengumuman | ⏳ Belum | - |
+| Dashboard | ⏳ Belum | - |
+| File Storage (foto kamar dan bukti transfer) | ⏳ Belum | - |
+
+## Progress Mingguan
+
+### Pertemuan 9 (12-18 November 2026)
+
+**Yang dikerjakan:**
+- Memilih tema (Bisnis) dan judul project KosKita
+- Menyusun deskripsi singkat project
+- Merancang fitur awal, role pengguna, dan struktur database
+
+**Rencana berikutnya:** Menyusun SRS sesuai template
+
+---
+
+### Pertemuan 10 (19-25 November 2026)
+
+**Yang dikerjakan:**
+- Menyusun SRS KosKita sesuai template
+- Membuat repository untuk backend
+
+**Rencana berikutnya:** Melengkapi SRS KosKita dan mulai setup database
+
+---
+
+### Pertemuan 11 (26 November - 2 Desember 2026)
+
+**Yang dikerjakan:**
+- Finalisasi database `koskita.sql` (7 tabel: users, refreshtokens, kamar, penghuni, pembayaran, keluhan, pengumuman)
+- Setup project ASP.NET Core Web API (.NET 8)
+- Install paket: Pomelo MySQL, JWT Bearer, BCrypt, Swashbuckle
+
+**Rencana berikutnya:** Implementasi autentikasi JWT
+
+---
+
+### Pertemuan 12 (3-9 Desember 2026)
+
+**Yang dikerjakan:**
+- Implementasi model, DbContext, dan seeder Owner
+- Implementasi `AuthController` (Register, Login, Refresh, Logout)
+- Uji autentikasi di Swagger → Login owner sukses
+
+**Rencana berikutnya:** Push ke GitHub dan mulai CRUDS Kamar
+
+---
+
+### Pertemuan 13 (10-16 Desember 2026)
+
+**Yang dikerjakan:**
+- Push backend ke GitHub (`0224_API_KosKita`)
+- Setup endpoint CRUDS Kamar (GET list, GET detail, POST, PUT, DELETE)
+
+**Rencana berikutnya:** Lanjut CRUDS Penghuni
+
+## Struktur Folder
+0224_API_KosKita/
+├── Controllers/ (AuthController, KamarController, dst.)
+├── Data/ (AppDbContext, DbSeeder)
+├── Dtos/ (Request & Response DTO)
+├── Models/ (Entity classes)
+├── Services/ (JwtService, PasswordHasher)
+├── wwwroot/uploads/ (file upload: foto kamar, bukti transfer)
+├── database/ (koskita.sql)
+├── appsettings.json
+├── Program.cs
+└── README.md
+
+
 
 ## Cara Menjalankan
-1. Import `database/koskita.sql` ke MySQL (XAMPP).
-2. Sesuaikan connection string di `appsettings.json`.
-3. `dotnet run` → buka Swagger di port yang tertera di terminal.
+
+1. Clone repo: `git clone https://github.com/fadlan243/0224_API_KosKita.git`
+2. Import `database/koskita.sql` ke MySQL (XAMPP/phpMyAdmin)
+3. Sesuaikan connection string di `appsettings.json` jika perlu
+4. Jalankan: `dotnet run`
+5. Buka Swagger di `http://localhost:<port>/swagger` (lihat port di terminal)
+
+## Endpoint
+
+### Autentikasi (publik)
+- `POST /api/auth/register` — Registrasi Pemilik
+- `POST /api/auth/login` — Login
+- `POST /api/auth/refresh` — Refresh Access Token
+- `POST /api/auth/logout` — Logout (butuh token)
+
+### Kamar (butuh token)
+- `GET /api/kamar` — List kamar (semua role)
+- `GET /api/kamar/{id}` — Detail kamar
+- `POST /api/kamar` — Tambah kamar (Pemilik)
+- `PUT /api/kamar/{id}` — Update kamar (Pemilik)
+- `DELETE /api/kamar/{id}` — Hapus kamar (Pemilik)
+
+## Dokumen
+
+- SRS: `docs/` (di repository Mobile)
