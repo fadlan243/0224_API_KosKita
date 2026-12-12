@@ -1,10 +1,11 @@
 namespace KosKita.Api.Dtos;
 
 public record PenghuniRequest(
-    int UserId,
     int KamarId,
     string NamaLengkap,
     string NoHp,
+    string Email,       // Tambahan untuk akun login
+    string Password,    // Tambahan untuk akun login
     DateOnly TanggalMasuk
 );
 
