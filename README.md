@@ -91,18 +91,20 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 **Rencana berikutnya:** Lanjut CRUDS Penghuni
 
 ## Struktur Folder
+
+```text
 0224_API_KosKita/
-├── Controllers/ (AuthController, KamarController, dst.)
-├── Data/ (AppDbContext, DbSeeder)
-├── Dtos/ (Request & Response DTO)
-├── Models/ (Entity classes)
-├── Services/ (JwtService, PasswordHasher)
-├── wwwroot/uploads/ (file upload: foto kamar, bukti transfer)
-├── database/ (koskita.sql)
+├── Controllers/        (AuthController, KamarController, dst.)
+├── Data/               (AppDbContext, DbSeeder)
+├── Dtos/               (Request & Response DTO)
+├── Models/             (Entity classes)
+├── Services/           (JwtService, PasswordHasher)
+├── wwwroot/uploads/    (file upload: foto kamar, bukti transfer)
+├── database/           (koskita.sql)
 ├── appsettings.json
 ├── Program.cs
 └── README.md
-
+```
 
 
 ## Cara Menjalankan
