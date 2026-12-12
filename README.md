@@ -29,7 +29,7 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 |---|---|---|
 | Setup project + Swagger + koneksi MySQL | ✅ Selesai | 13/12/2026 |
 | Autentikasi (Register, Login, Refresh, Logout) | ✅ Selesai | 13/12/2026 |
-| CRUDS Kamar | 🚧 Sedang dikerjakan | - |
+| CRUDS Kamar | ✅ Selesai | 13/12/2026 |
 | CRUDS Penghuni | ⏳ Belum | - |
 | CRUDS Pembayaran | ⏳ Belum | - |
 | CRUDS Keluhan | ⏳ Belum | - |
