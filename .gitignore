@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+*.suo
+appsettings.Production.json
+appsettings.Local.json
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
