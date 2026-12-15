@@ -22,3 +22,7 @@ public record PenghuniResponse(
     DateOnly TanggalMasuk, DateOnly? TanggalKeluar, string Status,
     string NomorKamar, string Email
 );
+
+public record PindahKamarRequest(int KamarId);
+public record TandaiKeluarRequest(DateOnly? TanggalKeluar);
+public record EditPenghuniRequest(string? NamaLengkap, string? NoHp);
