@@ -7,3 +7,7 @@ public record PembayaranResponse(
     int Bulan, int Tahun, decimal Jumlah, DateTime? TanggalBayar,
     string Status, string? BuktiPath
 );
+
+public record UpdatePembayaranRequest(
+    int Bulan, int Tahun, decimal Jumlah
+);
