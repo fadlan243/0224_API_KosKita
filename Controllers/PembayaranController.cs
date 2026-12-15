@@ -175,4 +175,75 @@ public class PembayaranController : ControllerBase
         await _db.SaveChangesAsync();
         return Ok(new { message = req.Approve ? "Pembayaran diverifikasi" : "Pembayaran ditolak" });
     }
+
+    // ============================================================
+    // PUT /api/pembayaran/{id}  (Khusus Pemilik) — Edit tagihan (hanya status Belum)
+    // REQ-BYR-08
+    // ============================================================
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Pemilik")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdatePembayaranRequest req)
+    {
+        var p = await _db.Pembayaran.FindAsync(id);
+        if (p is null) return NotFound(new { message = "Tagihan tidak ditemukan" });
+        if (p.Status != "Belum")
+            return BadRequest(new { message = "Hanya tagihan Belum yang bisa diedit" });
+
+        if (req.Bulan < 1 || req.Bulan > 12)
+            return BadRequest(new { message = "Bulan harus antara 1-12" });
+        if (req.Jumlah <= 0)
+            return BadRequest(new { message = "Jumlah harus lebih dari 0" });
+
+        var duplikat = await _db.Pembayaran.AnyAsync(x =>
+            x.Id != id && x.PenghuniId == p.PenghuniId &&
+            x.Bulan == req.Bulan && x.Tahun == req.Tahun);
+        if (duplikat) return Conflict(new { message = "Sudah ada tagihan untuk penghuni ini di bulan/tahun tersebut" });
+
+        p.Bulan = req.Bulan;
+        p.Tahun = req.Tahun;
+        p.Jumlah = req.Jumlah;
+
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Tagihan diperbarui" });
+    }
+
+    // ============================================================
+    // GET /api/pembayaran/search?nama=xxx&bulan=12&status=Belum
+    // REQ-BYR-13
+    // ============================================================
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(
+        [FromQuery] string? nama,
+        [FromQuery] int? bulan,
+        [FromQuery] int? tahun,
+        [FromQuery] string? status)
+    {
+        var userRole = User.FindFirstValue(ClaimTypes.Role);
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var query = _db.Pembayaran
+            .Include(p => p.Penghuni).ThenInclude(x => x.Kamar)
+            .AsQueryable();
+
+        if (userRole == "Penghuni")
+            query = query.Where(p => p.Penghuni.UserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(nama))
+        {
+            var s = nama.Trim().ToLower();
+            query = query.Where(p => p.Penghuni.NamaLengkap.ToLower().Contains(s));
+        }
+        if (bulan.HasValue) query = query.Where(p => p.Bulan == bulan.Value);
+        if (tahun.HasValue) query = query.Where(p => p.Tahun == tahun.Value);
+        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(p => p.Status == status);
+
+        var data = await query
+            .OrderByDescending(p => p.Tahun).ThenByDescending(p => p.Bulan)
+            .Select(p => new PembayaranResponse(
+                p.Id, p.PenghuniId, p.Penghuni.NamaLengkap, p.Penghuni.Kamar.NomorKamar,
+                p.Bulan, p.Tahun, p.Jumlah, p.TanggalBayar,
+                p.Status, p.BuktiPath))
+            .ToListAsync();
+        return Ok(data);
+    }
 }
