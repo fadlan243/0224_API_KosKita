@@ -133,4 +133,75 @@ public class PenghuniController : ControllerBase
         await _db.SaveChangesAsync();
         return Ok(new { message = "Penghuni berhasil dikeluarkan dan kamar kembali kosong" });
     }
+
+    // ============================================================
+    // PUT /api/penghuni/{id}  (Khusus Pemilik) — Edit nama & No HP
+    // REQ-PGH-07
+    // ============================================================
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Pemilik")]
+    public async Task<IActionResult> Update(int id, [FromBody] EditPenghuniRequest req)
+    {
+        var p = await _db.Penghuni.FindAsync(id);
+        if (p is null) return NotFound(new { message = "Penghuni tidak ditemukan" });
+
+        if (!string.IsNullOrWhiteSpace(req.NoHp) && !req.NoHp.All(char.IsDigit))
+        return BadRequest(new { message = "No HP hanya angka" });
+
+        if (!string.IsNullOrWhiteSpace(req.NamaLengkap)) p.NamaLengkap = req.NamaLengkap.Trim();
+        if (!string.IsNullOrWhiteSpace(req.NoHp)) p.NoHp = req.NoHp.Trim();
+
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Data penghuni diperbarui" });
+    }
+
+    // ============================================================
+    // PATCH /api/penghuni/{id}/pindah  (Khusus Pemilik) — Pindah kamar
+    // REQ-PGH-08, PGH-16
+    // ============================================================
+    [HttpPatch("{id:int}/pindah")]
+    [Authorize(Roles = "Pemilik")]
+    public async Task<IActionResult> Pindah(int id, [FromBody] PindahKamarRequest req)
+    {
+        var p = await _db.Penghuni.Include(x => x.Kamar).FirstOrDefaultAsync(x => x.Id == id);
+        if (p is null) return NotFound(new { message = "Penghuni tidak ditemukan" });
+        if (p.Status != "Aktif") return BadRequest(new { message = "Penghuni sudah keluar" });
+        if (req.KamarId == p.KamarId) return BadRequest(new { message = "Kamar tujuan sama dengan kamar saat ini" });
+
+        var newKamar = await _db.Kamar.FindAsync(req.KamarId);
+        if (newKamar is null) return NotFound(new { message = "Kamar tidak ditemukan" });
+        if (newKamar.Status != "Kosong")
+            return BadRequest(new { message = "Kamar tujuan harus Kosong" });
+
+        p.Kamar.Status = "Kosong";
+        newKamar.Status = "Terisi";
+        p.KamarId = req.KamarId;
+
+        await _db.SaveChangesAsync();
+        return Ok(new { message = $"Penghuni dipindah ke kamar {newKamar.NomorKamar}" });
+    }
+
+    // ============================================================
+    // PATCH /api/penghuni/{id}/keluar  (Khusus Pemilik) — Tandai keluar
+    // REQ-PGH-14, PGH-15
+    // ============================================================
+    [HttpPatch("{id:int}/keluar")]
+    [Authorize(Roles = "Pemilik")]
+    public async Task<IActionResult> TandaiKeluar(int id, [FromBody] TandaiKeluarRequest? req)
+    {
+        var p = await _db.Penghuni.Include(x => x.Kamar).FirstOrDefaultAsync(x => x.Id == id);
+        if (p is null) return NotFound(new { message = "Penghuni tidak ditemukan" });
+        if (p.Status != "Aktif") return BadRequest(new { message = "Penghuni sudah keluar" });
+
+        var tanggalKeluar = req?.TanggalKeluar ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        if (tanggalKeluar < p.TanggalMasuk)
+            return BadRequest(new { message = "Tanggal keluar tidak boleh lebih awal dari tanggal masuk" });
+
+        p.Status = "Keluar";
+        p.TanggalKeluar = tanggalKeluar;
+        p.Kamar.Status = "Kosong";
+
+        await _db.SaveChangesAsync();
+        return Ok(new { message = "Penghuni ditandai keluar" });
+    }
 }
