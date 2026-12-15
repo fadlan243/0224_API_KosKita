@@ -22,7 +22,7 @@ public class KamarController : ControllerBase
     // Semua role bisa melihat daftar kamar
     // ============================================================
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] string? search)
+    public async Task<IActionResult> List([FromQuery] string? search, [FromQuery] string? status)
     {
         var query = _db.Kamar.AsQueryable();
 
@@ -32,6 +32,11 @@ public class KamarController : ControllerBase
             query = query.Where(k =>
                 k.NomorKamar.ToLower().Contains(s) ||
                 k.Tipe.ToLower().Contains(s));
+        }
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var st = status.Trim();
+            query = query.Where(k => k.Status == st);
         }
 
         var data = await query
