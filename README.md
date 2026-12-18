@@ -82,15 +82,15 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 ### Pertemuan 13 (10-16 Desember 2026)
 **Yang dikerjakan:**
 - Push backend ke GitHub (`0224_API_KosKita`)
-- Setup endpoint CRUDS Kamar (GET, POST, PUT, DELETE)
-- Setup endpoint CRUDS Penghuni (dengan logika otomatis ubah status kamar menjadi Terisi/Kosong)
-- Setup endpoint CRUDS Pembayaran:
-  - Generate tagihan bulanan otomatis
-  - Upload bukti transfer (File Storage)
-  - Verifikasi pembayaran oleh Pemilik
-- Uji seluruh endpoint di Swagger
+- Implementasi CRUDS Kamar (GET, POST, PUT, DELETE)
+- Implementasi CRUDS Penghuni (GET, POST, PUT, PATCH pindah, PATCH keluar, DELETE)
+- Implementasi CRUDS Pembayaran (generate, upload bukti, verify, edit, search)
+- Implementasi CRUDS Keluhan (GET, POST, PUT, PATCH tanggapi, DELETE, search)
+- Implementasi CRUDS Pengumuman (GET, POST, PUT, DELETE, search)
+- Implementasi Dashboard (owner, penghuni)
+- Semua endpoint sudah diuji di Swagger
 
-**Rencana berikutnya:** Implementasi CRUDS Keluhan dan Pengumuman di Backend
+**Rencana berikutnya:** Finalisasi backend — bug fixing, dokumentasi
 
 ## Struktur Folder
 
