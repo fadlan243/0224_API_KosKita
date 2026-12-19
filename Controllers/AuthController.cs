@@ -28,16 +28,17 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Password))
             return BadRequest(new { message = "Email dan password wajib diisi" });
 
+        if (req.Password.Length < 8)
+            return BadRequest(new { message = "Password minimal 8 karakter" });
+
         var email = req.Email.Trim().ToLowerInvariant();
         if (await _db.Users.AnyAsync(u => u.Email == email))
             return Conflict(new { message = "Email sudah terdaftar" });
 
-        var role = req.Role ?? "Pemilik";
-        if (role != "Pemilik" && role != "Penghuni")
-            return BadRequest(new { message = "Role harus 'Pemilik' atau 'Penghuni'" });
-
-        if (role != "Pemilik")
-            return BadRequest(new { message = "Registrasi mandiri hanya untuk Pemilik" });
+        // REQ-AUTH-01: Registrasi mandiri untuk Penghuni
+        var role = req.Role ?? "Penghuni";
+        if (role != "Penghuni")
+            return BadRequest(new { message = "Registrasi mandiri hanya untuk Penghuni" });
 
         var user = new User
         {
