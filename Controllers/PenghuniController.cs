@@ -62,53 +62,52 @@ public class PenghuniController : ControllerBase
     [Authorize(Roles = "Pemilik")]
     public async Task<IActionResult> Create([FromBody] PenghuniRequest req)
     {
-        // 1. Validasi input
-        if (string.IsNullOrWhiteSpace(req.NamaLengkap) || string.IsNullOrWhiteSpace(req.NoHp))
-            return BadRequest(new { message = "Nama dan No HP wajib diisi" });
+        // 1. Cek user valid + role Penghuni
+        var user = await _db.Users.FindAsync(req.UserId);
+        if (user is null)
+            return NotFound(new { message = "Akun User tidak ditemukan" });
+        if (user.Role != "Penghuni")
+            return BadRequest(new { message = "Akun harus memiliki role Penghuni" });
 
-        // 2. Cek apakah kamar valid dan masih kosong
+        // 2. Cek user belum menempati kamar aktif
+        var sudahMenempati = await _db.Penghuni.AnyAsync(p =>
+            p.UserId == req.UserId && p.Status == "Aktif");
+        if (sudahMenempati)
+            return Conflict(new { message = "Akun ini sudah menempati kamar aktif" });
+
+        // 3. Validasi No HP — hanya angka
+        if (string.IsNullOrWhiteSpace(req.NoHp))
+            return BadRequest(new { message = "No HP wajib diisi" });
+        if (!req.NoHp.All(char.IsDigit))
+            return BadRequest(new { message = "No HP hanya boleh angka" });
+
+        // 4. Cek kamar valid + Kosong
         var kamar = await _db.Kamar.FindAsync(req.KamarId);
-        if (kamar is null) return NotFound(new { message = "Kamar tidak ditemukan" });
-        if (kamar.Status != "Kosong") return BadRequest(new { message = "Kamar sudah terisi atau nonaktif" });
+        if (kamar is null)
+            return NotFound(new { message = "Kamar tidak ditemukan" });
+        if (kamar.Status != "Kosong")
+            return BadRequest(new { message = "Kamar harus berstatus Kosong" });
 
-        // 3. Cek apakah sudah ada penghuni aktif di kamar itu
-        var adaPenghuni = await _db.Penghuni.AnyAsync(p => p.KamarId == req.KamarId && p.Status == "Aktif");
-        if (adaPenghuni) return Conflict(new { message = "Kamar ini sudah dihuni oleh orang lain" });
-
-        // 4. Buat akun User untuk Penghuni baru
-        var email = req.Email.Trim().ToLowerInvariant();
-        if (await _db.Users.AnyAsync(u => u.Email == email))
-            return Conflict(new { message = "Email sudah terdaftar" });
-
-        var userBaru = new User
-        {
-            Nama = req.NamaLengkap,
-            Email = email,
-            PasswordHash = KosKita.Api.Services.PasswordHasher.Hash(req.Password),
-            Role = "Penghuni",
-            CreatedAt = DateTime.UtcNow
-        };
-        _db.Users.Add(userBaru);
-        await _db.SaveChangesAsync(); // Simpan dulu untuk mendapatkan UserId
-
-        // 5. Buat data Penghuni
+        // 5. Buat data Penghuni — nama dari akun (REQ-PGH-04)
         var penghuni = new Penghuni
         {
-            UserId = userBaru.Id,
+            UserId = req.UserId,
             KamarId = req.KamarId,
-            NamaLengkap = req.NamaLengkap.Trim(),
+            NamaLengkap = user.Nama,  // dari akun, bukan input manual
             NoHp = req.NoHp.Trim(),
             TanggalMasuk = req.TanggalMasuk,
             Status = "Aktif"
         };
         _db.Penghuni.Add(penghuni);
-
-        // 6. Ubah status kamar menjadi "Terisi"
         kamar.Status = "Terisi";
-
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "Penghuni berhasil ditambahkan", penghuniId = penghuni.Id, userId = userBaru.Id });
+        return Ok(new
+        {
+            message = "Penghuni berhasil ditambahkan",
+            penghuniId = penghuni.Id,
+            userId = user.Id
+        });
     }
 
     // ============================================================
