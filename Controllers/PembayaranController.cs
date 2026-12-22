@@ -110,16 +110,19 @@ public class PembayaranController : ControllerBase
     // ============================================================
     [HttpPost("{id:int}/bukti")]
     [Authorize(Roles = "Penghuni")]
-    [RequestSizeLimit(5 * 1024 * 1024)] // Max 5 MB
+    [RequestSizeLimit(10 * 1024 * 1024)] // batas kasar, batas 2 MB dicek manual di bawah
     public async Task<IActionResult> UploadBukti(int id, IFormFile file)
     {
         if (file == null || file.Length == 0)
             return BadRequest(new { message = "File tidak boleh kosong" });
 
-        var allowedExt = new[] { ".jpg", ".jpeg", ".png" };
+                var allowedExt = new[] { ".jpg", ".jpeg", ".png" };
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!allowedExt.Contains(ext))
             return BadRequest(new { message = "Format file harus .jpg/.jpeg/.png" });
+
+        if (file.Length > 2 * 1024 * 1024)
+            return BadRequest(new { message = "Ukuran file melebihi batas maksimal 2 MB" });
 
         var pembayaran = await _db.Pembayaran.FindAsync(id);
         if (pembayaran is null) return NotFound(new { message = "Pembayaran tidak ditemukan" });
