@@ -69,10 +69,9 @@ public class PenghuniController : ControllerBase
         if (user.Role != "Penghuni")
             return BadRequest(new { message = "Akun harus memiliki role Penghuni" });
 
-        // 2. Cek user belum menempati kamar aktif
-        var sudahMenempati = await _db.Penghuni.AnyAsync(p =>
-            p.UserId == req.UserId && p.Status == "Aktif");
-        if (sudahMenempati)
+                // 2. Cek user belum menempati kamar aktif
+        var existing = await _db.Penghuni.FirstOrDefaultAsync(p => p.UserId == req.UserId);
+        if (existing is not null && existing.Status == "Aktif")
             return Conflict(new { message = "Akun ini sudah menempati kamar aktif" });
 
         // 3. Validasi No HP — hanya angka
@@ -81,6 +80,11 @@ public class PenghuniController : ControllerBase
         if (!req.NoHp.All(char.IsDigit))
             return BadRequest(new { message = "No HP hanya boleh angka" });
 
+        // Validasi tanggal masuk tidak boleh di masa depan
+        var hariIni = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+        if (req.TanggalMasuk > hariIni)
+            return BadRequest(new { message = "Tanggal masuk tidak boleh di masa depan" });
+
         // 4. Cek kamar valid + Kosong
         var kamar = await _db.Kamar.FindAsync(req.KamarId);
         if (kamar is null)
@@ -88,17 +92,31 @@ public class PenghuniController : ControllerBase
         if (kamar.Status != "Kosong")
             return BadRequest(new { message = "Kamar harus berstatus Kosong" });
 
-        // 5. Buat data Penghuni — nama dari akun (REQ-PGH-04)
-        var penghuni = new Penghuni
+        // 5. Buat / aktifkan lagi data Penghuni (UserId unik di tabel Penghuni)
+        Penghuni penghuni;
+        if (existing is not null)
         {
-            UserId = req.UserId,
-            KamarId = req.KamarId,
-            NamaLengkap = user.Nama,  // dari akun, bukan input manual
-            NoHp = req.NoHp.Trim(),
-            TanggalMasuk = req.TanggalMasuk,
-            Status = "Aktif"
-        };
-        _db.Penghuni.Add(penghuni);
+            existing.KamarId = req.KamarId;
+            existing.NamaLengkap = user.Nama;
+            existing.NoHp = req.NoHp.Trim();
+            existing.TanggalMasuk = req.TanggalMasuk;
+            existing.TanggalKeluar = null;
+            existing.Status = "Aktif";
+            penghuni = existing;
+        }
+        else
+        {
+            penghuni = new Penghuni
+            {
+                UserId = req.UserId,
+                KamarId = req.KamarId,
+                NamaLengkap = user.Nama,
+                NoHp = req.NoHp.Trim(),
+                TanggalMasuk = req.TanggalMasuk,
+                Status = "Aktif"
+            };
+            _db.Penghuni.Add(penghuni);
+        }
         kamar.Status = "Terisi";
         await _db.SaveChangesAsync();
 
@@ -123,7 +141,7 @@ public class PenghuniController : ControllerBase
         // Set status penghuni menjadi "Keluar" dan catat tanggal keluar
         penghuni.Status = "Keluar";
         // Ambil tanggal hari ini, tapi jika tanggal masuk di masa depan, gunakan tanggal masuk
-        var hariIni = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hariIni = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
         penghuni.TanggalKeluar = hariIni >= penghuni.TanggalMasuk ? hariIni : penghuni.TanggalMasuk;
 
         // Ubah status kamar kembali menjadi "Kosong"
@@ -192,7 +210,7 @@ public class PenghuniController : ControllerBase
         if (p is null) return NotFound(new { message = "Penghuni tidak ditemukan" });
         if (p.Status != "Aktif") return BadRequest(new { message = "Penghuni sudah keluar" });
 
-        var tanggalKeluar = req?.TanggalKeluar ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        var tanggalKeluar = req?.TanggalKeluar ?? DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
         if (tanggalKeluar < p.TanggalMasuk)
             return BadRequest(new { message = "Tanggal keluar tidak boleh lebih awal dari tanggal masuk" });
 
