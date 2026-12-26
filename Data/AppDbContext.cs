@@ -115,7 +115,17 @@ public class AppDbContext : DbContext
             e.ToTable("Pengumuman");
             e.HasKey(x => x.Id);
 
-            // Pertahankan konfigurasi Pengumuman yang sudah ada di proyekmu.
+            e.Property(x => x.Judul)
+                .IsRequired();
+
+            e.Property(x => x.Isi)
+                .IsRequired();
+
+            e.HasOne(x => x.User)
+                .WithMany(x => x.PengumumanDibuat)
+                .HasForeignKey(x => x.CreatedBy)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // =========================
