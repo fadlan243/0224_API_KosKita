@@ -57,10 +57,27 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.Email) ||
+            string.IsNullOrWhiteSpace(req.Password))
+        {
+            return BadRequest(new
+            {
+                message = "Email dan password wajib diisi"
+            });
+        }
+
         var email = req.Email.Trim().ToLowerInvariant();
+
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
-        if (user is null || !PasswordHasher.Verify(req.Password, user.PasswordHash))
-            return Unauthorized(new { message = "Email atau password salah" });
+
+        if (user is null ||
+            !PasswordHasher.Verify(req.Password, user.PasswordHash))
+        {
+            return Unauthorized(new
+            {
+                message = "Email atau password salah"
+            });
+        }
 
         return Ok(await BuildAuthResponse(user));
     }
