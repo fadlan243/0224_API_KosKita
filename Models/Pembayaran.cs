@@ -11,5 +11,7 @@ public class Pembayaran
     public string Status { get; set; } = "Belum";
     public string? BuktiPath { get; set; }
 
+    public string? AlasanPenolakan { get; set; }
+
     public Penghuni Penghuni { get; set; } = null!;
 }
