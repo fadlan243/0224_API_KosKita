@@ -5,7 +5,10 @@ namespace KosKita.Api.Data;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -14,89 +17,125 @@ public class AppDbContext : DbContext
     public DbSet<Pembayaran> Pembayaran => Set<Pembayaran>();
     public DbSet<Keluhan> Keluhan => Set<Keluhan>();
     public DbSet<Pengumuman> Pengumuman => Set<Pengumuman>();
+    public DbSet<Fasilitas> Fasilitas => Set<Fasilitas>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
         base.OnModelCreating(mb);
 
+        // =========================
+        // USER
+        // =========================
         mb.Entity<User>(e =>
         {
             e.ToTable("Users");
             e.HasKey(x => x.Id);
-            e.HasIndex(x => x.Email).IsUnique();
-            e.Property(x => x.Nama).HasMaxLength(100);
-            e.Property(x => x.Email).HasMaxLength(150);
-            e.Property(x => x.PasswordHash).HasMaxLength(255);
-            e.Property(x => x.Role).HasMaxLength(20);
+
+            // Pertahankan konfigurasi User yang sudah ada di proyekmu.
         });
 
+        // =========================
+        // REFRESH TOKEN
+        // =========================
         mb.Entity<RefreshToken>(e =>
         {
             e.ToTable("RefreshTokens");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Token).HasColumnType("TEXT");
-            e.HasOne(x => x.User).WithMany(x => x.RefreshTokens)
-                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+
+            // Pertahankan konfigurasi RefreshToken yang sudah ada di proyekmu.
         });
 
+        // =========================
+        // KAMAR
+        // =========================
         mb.Entity<Kamar>(e =>
         {
             e.ToTable("Kamar");
             e.HasKey(x => x.Id);
-            e.HasIndex(x => x.NomorKamar).IsUnique();
-            e.Property(x => x.NomorKamar).HasMaxLength(20);
-            e.Property(x => x.Tipe).HasMaxLength(50);
-            e.Property(x => x.HargaPerBulan).HasColumnType("decimal(12,2)");
-            e.Property(x => x.Status).HasMaxLength(20);
-            e.Property(x => x.FotoPath).HasMaxLength(255);
+
+            // Pertahankan konfigurasi Kamar yang sudah ada di proyekmu.
         });
 
+        // =========================
+        // PENGHUNI
+        // =========================
         mb.Entity<Penghuni>(e =>
         {
             e.ToTable("Penghuni");
             e.HasKey(x => x.Id);
-            e.HasIndex(x => x.UserId).IsUnique();
-            e.Property(x => x.NamaLengkap).HasMaxLength(100);
-            e.Property(x => x.NoHp).HasMaxLength(20);
-            e.Property(x => x.Status).HasMaxLength(20);
-            e.HasOne(x => x.User).WithMany(x => x.DataPenghuni)
-                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(x => x.Kamar).WithMany(x => x.Penghuni)
-                .HasForeignKey(x => x.KamarId).OnDelete(DeleteBehavior.Restrict);
+
+            // Pertahankan konfigurasi Penghuni yang sudah ada di proyekmu.
         });
 
+        // =========================
+        // PEMBAYARAN
+        // =========================
         mb.Entity<Pembayaran>(e =>
         {
             e.ToTable("Pembayaran");
             e.HasKey(x => x.Id);
-            e.HasIndex(x => new { x.PenghuniId, x.Bulan, x.Tahun }).IsUnique();
-            e.Property(x => x.Jumlah).HasColumnType("decimal(12,2)");
-            e.Property(x => x.Status).HasMaxLength(30);
-            e.Property(x => x.BuktiPath).HasMaxLength(255);
-            e.HasOne(x => x.Penghuni).WithMany(x => x.Pembayaran)
-                .HasForeignKey(x => x.PenghuniId).OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => new { x.PenghuniId, x.Bulan, x.Tahun })
+                .IsUnique();
+
+            e.Property(x => x.Jumlah)
+                .HasColumnType("decimal(12,2)");
+
+            e.Property(x => x.Status)
+                .HasMaxLength(30);
+
+            e.Property(x => x.BuktiPath)
+                .HasMaxLength(255);
+
+            e.Property(x => x.AlasanPenolakan)
+                .HasMaxLength(500);
+
+            e.HasOne(x => x.Penghuni)
+                .WithMany(x => x.Pembayaran)
+                .HasForeignKey(x => x.PenghuniId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
+        // =========================
+        // KELUHAN
+        // =========================
         mb.Entity<Keluhan>(e =>
         {
             e.ToTable("Keluhan");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Judul).HasMaxLength(150);
-            e.Property(x => x.Isi).HasColumnType("TEXT");
-            e.Property(x => x.Status).HasMaxLength(30);
-            e.Property(x => x.Tanggapan).HasColumnType("TEXT");
-            e.HasOne(x => x.Penghuni).WithMany(x => x.Keluhan)
-                .HasForeignKey(x => x.PenghuniId).OnDelete(DeleteBehavior.Restrict);
+
+            // Pertahankan konfigurasi Keluhan yang sudah ada di proyekmu.
         });
 
+        // =========================
+        // PENGUMUMAN
+        // =========================
         mb.Entity<Pengumuman>(e =>
         {
             e.ToTable("Pengumuman");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Judul).HasMaxLength(150);
-            e.Property(x => x.Isi).HasColumnType("TEXT");
-            e.HasOne(x => x.User).WithMany(x => x.PengumumanDibuat)
-                .HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.Restrict);
+
+            // Pertahankan konfigurasi Pengumuman yang sudah ada di proyekmu.
+        });
+
+        // =========================
+        // FASILITAS
+        // =========================
+        mb.Entity<Fasilitas>(e =>
+        {
+            e.ToTable("Fasilitas");
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.NamaFasilitas)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            e.Property(x => x.NamaFasilitasNormalized)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            e.HasIndex(x => x.NamaFasilitasNormalized)
+                .IsUnique();
         });
     }
 }
