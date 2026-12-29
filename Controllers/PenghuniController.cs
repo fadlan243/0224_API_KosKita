@@ -39,9 +39,14 @@ public class PenghuniController : ControllerBase
         }
 
         if (!string.IsNullOrWhiteSpace(search))
-        {
+{
             var s = search.Trim().ToLower();
-            query = query.Where(p => p.NamaLengkap.ToLower().Contains(s) || p.NoHp.Contains(s));
+
+            query = query.Where(p =>
+                p.NamaLengkap.ToLower().Contains(s) ||
+                p.NoHp.Contains(s) ||
+                p.Kamar.NomorKamar.ToLower().Contains(s)
+            );
         }
 
         var data = await query
