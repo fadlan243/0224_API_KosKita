@@ -29,3 +29,10 @@ public record UpdatePembayaranRequest(
     int Tahun,
     decimal Jumlah
 );
+
+public record CreatePembayaranRequest(
+    int PenghuniId,
+    int Bulan,
+    int Tahun,
+    decimal Jumlah
+);

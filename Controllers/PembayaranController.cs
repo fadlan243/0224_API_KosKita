@@ -153,6 +153,68 @@ public class PembayaranController : ControllerBase
     }
 
     // ============================================================
+    // POST /api/pembayaran
+    // Khusus Pemilik
+    // Membuat tagihan manual untuk satu penghuni (REQ-BYR-01 & 02).
+    // ============================================================
+    [HttpPost]
+    [Authorize(Roles = "Pemilik")]
+    public async Task<IActionResult> Create(
+        [FromBody] CreatePembayaranRequest req)
+    {
+        if (req.Bulan < 1 || req.Bulan > 12)
+            return BadRequest(new { message = "Bulan harus antara 1-12" });
+
+        if (req.Tahun < 2000 || req.Tahun > 9999)
+            return BadRequest(new { message = "Tahun tidak valid" });
+
+        if (req.Jumlah <= 0)
+            return BadRequest(new { message = "Jumlah pembayaran harus lebih dari 0" });
+
+        var penghuni = await _db.Penghuni
+            .Include(p => p.Kamar)
+            .FirstOrDefaultAsync(p => p.Id == req.PenghuniId);
+
+        if (penghuni == null)
+            return NotFound(new { message = "Penghuni tidak ditemukan" });
+
+        if (penghuni.Status != "Aktif")
+            return BadRequest(new { message = "Tagihan hanya dapat dibuat untuk penghuni aktif" });
+
+        var exists = await _db.Pembayaran.AnyAsync(x =>
+            x.PenghuniId == req.PenghuniId &&
+            x.Bulan == req.Bulan &&
+            x.Tahun == req.Tahun
+        );
+
+        if (exists)
+        {
+            return Conflict(new
+            {
+                message = "Sudah ada tagihan untuk penghuni ini pada bulan dan tahun tersebut"
+            });
+        }
+
+        var pembayaran = new Pembayaran
+        {
+            PenghuniId = req.PenghuniId,
+            Bulan = req.Bulan,
+            Tahun = req.Tahun,
+            Jumlah = req.Jumlah,
+            Status = "Belum"
+        };
+
+        _db.Pembayaran.Add(pembayaran);
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Tagihan berhasil dibuat",
+            id = pembayaran.Id
+        });
+    }
+
+    // ============================================================
     // POST /api/pembayaran/{id}/bukti
     // Khusus Penghuni
     // Upload bukti pembayaran.
@@ -305,29 +367,10 @@ public class PembayaranController : ControllerBase
         }
         else
         {
-            // Alasan wajib diisi ketika pembayaran ditolak.
-            if (string.IsNullOrWhiteSpace(req.AlasanPenolakan))
-            {
-                return BadRequest(new
-                {
-                    message = "Alasan penolakan wajib diisi"
-                });
-            }
-
-            var alasan = req.AlasanPenolakan.Trim();
-
-            if (alasan.Length > 500)
-            {
-                return BadRequest(new
-                {
-                    message = "Alasan penolakan maksimal 500 karakter"
-                });
-            }
-
             pembayaran.Status = "Belum";
             pembayaran.TanggalBayar = null;
             pembayaran.BuktiPath = null;
-            pembayaran.AlasanPenolakan = alasan;
+            pembayaran.AlasanPenolakan = null;
         }
 
         await _db.SaveChangesAsync();
@@ -467,7 +510,6 @@ public class PembayaranController : ControllerBase
     public async Task<IActionResult> Search(
         [FromQuery] string? nama,
         [FromQuery] int? bulan,
-        [FromQuery] int? tahun,
         [FromQuery] string? status)
     {
         var userRole = User.FindFirstValue(ClaimTypes.Role);
@@ -497,11 +539,6 @@ public class PembayaranController : ControllerBase
         if (bulan.HasValue)
         {
             query = query.Where(p => p.Bulan == bulan.Value);
-        }
-
-        if (tahun.HasValue)
-        {
-            query = query.Where(p => p.Tahun == tahun.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(status))
