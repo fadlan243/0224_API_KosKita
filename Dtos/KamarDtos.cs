@@ -10,6 +10,11 @@ public record KamarRequest(
 );
 
 public record KamarResponse(
-    int Id, string NomorKamar, string Tipe, decimal HargaPerBulan,
-    string? Fasilitas, string Status, string? FotoPath
+    int Id,
+    string NomorKamar,
+    string Tipe,
+    decimal HargaPerBulan,
+    string? Fasilitas,
+    string Status,
+    string? FotoPath
 );
