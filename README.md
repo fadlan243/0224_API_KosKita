@@ -38,21 +38,21 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 | Fitur | Status | Update Terakhir |
 |---|---|---|
 | Setup project, Swagger, dan koneksi MySQL | ✅ Selesai | 13/12/2026 |
-| Autentikasi Register, Login, Refresh, dan Logout | ✅ Selesai | 13/12/2026 |
+| Autentikasi Register, Login, Refresh, dan Logout | ✅ Selesai | 30/12/2026 |
 | Otorisasi role Pemilik dan Penghuni | ✅ Selesai | 26/12/2026 |
-| CRUDS Kamar (list, tambah, ubah, hapus, detail, search) | 🚧 Penyempurnaan dan pengujian validasi | 27/12/2026 |
-| CRUDS Penghuni (tambah, ubah, pindah, keluar, search) | ✅ Implementasi backend | 24/12/2026 |
-| CRUDS Pembayaran (generate, upload bukti, verifikasi, edit, hapus, search) | 🚧 Pengujian integrasi lanjutan | 27/12/2026 |
+| CRUDS Kamar (list, tambah, ubah, hapus, detail, search) | ✅ Selesai | 30/12/2026 |
+| CRUDS Penghuni (tambah, ubah, pindah, keluar, search) | ✅ Selesai | 30/12/2026 |
+| CRUDS Pembayaran (generate, upload bukti, verifikasi, edit, hapus, search) | ✅ Selesai | 30/12/2026 |
 | Alasan penolakan bukti pembayaran dan upload ulang | ✅ Selesai | 26/12/2026 |
 | Batas upload bukti transfer maksimal 2 MB | ✅ Selesai | 24/12/2026 |
-| Master Fasilitas (list, detail, tambah, validasi duplikat) | ✅ Implementasi backend | 26/12/2026 |
+| Master Fasilitas (list, detail, tambah, validasi duplikat) | ✅ Selesai | 26/12/2026 |
 | File Storage bukti transfer | ✅ Selesai | 26/12/2026 |
-| File Storage foto kamar | ⏳ Belum | - |
-| CRUDS Keluhan (list, tambah, ubah, tanggapi, hapus, search) | ✅ Implementasi backend | 16/12/2026 |
-| CRUDS Pengumuman (list, tambah, ubah, hapus, search) | ✅ Implementasi backend | 27/12/2026 |
+| File Storage foto kamar | ✅ Selesai | 30/12/2026 |
+| CRUDS Keluhan (list, tambah, ubah, tanggapi, hapus, search) | ✅ Selesai | 30/12/2026 |
+| CRUDS Pengumuman (list, tambah, ubah, hapus, search) | ✅ Selesai | 30/12/2026 |
 | Dashboard Pemilik dan Penghuni | ✅ Selesai | 16/12/2026 |
 | Konfigurasi relasi Entity Framework dan database | ✅ Selesai | 27/12/2026 |
-| Penyesuaian backend dengan SRS dan pengujian integrasi | 🚧 Sedang dikerjakan | 27/12/2026 |
+| Penyesuaian backend dengan SRS dan pengujian integrasi | ✅ Selesai | 30/12/2026 |
 
 ## Progress Mingguan
 
@@ -153,15 +153,11 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 - Menguji endpoint fasilitas melalui Swagger, termasuk respons berhasil dan validasi kesalahan.
 - Memperbaiki konfigurasi relasi Entity Framework pada `AppDbContext`, termasuk relasi Pengumuman dengan User.
 - Menguji kembali endpoint Pengumuman setelah perbaikan relasi.
+- Menyelesaikan integrasi file storage foto kamar (`wwwroot/uploads`).
+- Menyelaraskan mekanisme JWT Access Token & Refresh Token (rotasi token, `ClockSkew = 30s`, dan `POST /api/auth/logout`) dengan aplikasi Android.
+- Melakukan pengujian integrasi endpoint utama bersama aplikasi Android (`Kamar`, `Penghuni`, `Pembayaran`, `Keluhan`, `Pengumuman`, `Dashboard`, dan `Users`).
+- Memastikan dokumen SRS telah diunggah ke folder `docs/` pada repository Mobile `0224_KosKita`.
 - Melakukan commit dan push perubahan backend secara terpisah dari repository Mobile.
-
-**Rencana berikutnya:**
-- Melanjutkan pengujian seluruh endpoint bersama aplikasi Android.
-- Menyelesaikan integrasi file storage foto kamar.
-- Menguji seluruh aturan validasi dan otorisasi berdasarkan SRS.
-- Menyempurnakan pengelolaan pembayaran dan penghuni.
-- Melakukan pengujian performa dan keamanan API.
-- Memperbarui dokumentasi endpoint sesuai implementasi akhir.
 
 ## Struktur Folder
 
@@ -202,6 +198,7 @@ Keterangan: ✅ Selesai · 🚧 Sedang dikerjakan · ⏳ Belum
 │   └── PasswordHasher.cs
 ├── wwwroot/
 │   └── uploads/
+│       ├── kamar/
 │       └── pembayaran/
 ├── database/
 │   └── koskita.sql
